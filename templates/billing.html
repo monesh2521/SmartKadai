@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="eyebrow">POINT OF SALE</p>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div><h2 class="fw-bold mb-1">Create a customer bill</h2><p class="text-muted mb-0">Use + and − to set quantities. Stock updates automatically after checkout.</p></div>
+  <span class="badge badge-soft">LIVE BILLING</span>
+</div>
+<form method="post" id="billingForm">
+  <div class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Available products</h5><span class="small text-muted">Prices in ₹</span></div>
+    <div class="table-responsive"><table class="table align-middle">
+      <thead><tr><th>Product</th><th>Price</th><th>Available</th><th>Quantity</th><th>Subtotal</th></tr></thead>
+      <tbody>
+      {% for p in products %}
+        <tr>
+          <td><strong>{{p.name}}</strong><div class="small text-muted">{{p.category}}</div><input type="hidden" name="product_id" value="{{p.id}}"></td>
+          <td class="price" data-price="{{p.price}}">₹{{"%.2f"|format(p.price)}}</td>
+          <td><span class="stock-value">{{p.stock}}</span></td>
+          <td><div class="quantity-stepper" role="group" aria-label="Quantity for {{p.name}}">
+            <button class="qty-btn qty-minus" type="button" aria-label="Decrease {{p.name}} quantity" disabled>−</button>
+            <input class="form-control qty-input quantity" name="quantity" type="number" min="0" max="{{p.stock}}" value="0" inputmode="numeric" aria-label="Quantity for {{p.name}}">
+            <button class="qty-btn qty-plus" type="button" aria-label="Increase {{p.name}} quantity">+</button>
+          </div></td>
+          <td class="subtotal fw-semibold">₹0.00</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <div class="checkout-bar mt-3"><div><div class="small text-muted">Estimated total</div><div class="checkout-total" id="billTotal">₹0.00</div></div>
+      <button class="btn btn-primary btn-lg" {% if not products %}disabled{% endif %}>Complete sale & generate bill →</button>
+    </div>
+  </div>
+</form>
+{% if not products %}<div class="alert alert-info mt-3">No products in stock. Add inventory first.</div>{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+const updateBill = () => {
+  let total = 0;
+  document.querySelectorAll('#billingForm tbody tr').forEach(row => {
+    const input = row.querySelector('.quantity');
+    const quantity = Math.max(0, Math.min(Number(input.max), Number(input.value) || 0));
+    input.value = quantity;
+    const price = Number(row.querySelector('.price').dataset.price || 0);
+    const subtotal = quantity * price;
+    total += subtotal;
+    row.querySelector('.subtotal').textContent = '₹' + subtotal.toFixed(2);
+    row.querySelector('.qty-minus').disabled = quantity <= 0;
+    row.querySelector('.qty-plus').disabled = quantity >= Number(input.max);
+  });
+  document.getElementById('billTotal').textContent = '₹' + total.toFixed(2);
+};
+document.querySelectorAll('#billingForm tbody tr').forEach(row => {
+  const input = row.querySelector('.quantity');
+  row.querySelector('.qty-minus').addEventListener('click', () => { input.value = Math.max(0, Number(input.value || 0) - 1); updateBill(); });
+  row.querySelector('.qty-plus').addEventListener('click', () => { input.value = Math.min(Number(input.max), Number(input.value || 0) + 1); updateBill(); });
+  input.addEventListener('input', updateBill);
+  input.addEventListener('change', updateBill);
+});
+updateBill();
+</script>
+{% endblock %}

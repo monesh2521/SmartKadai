@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<p class="eyebrow">AI-ASSISTED PLANNING</p><h2 class="fw-bold">Smart demand forecast</h2>
+<p class="text-muted mb-4">A simple baseline estimate based on your recorded sales history. It improves as you record more sales.</p>
+<div class="panel"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Product</th><th>Current stock</th><th>Est. daily demand</th><th>Suggested 7-day reorder</th><th>Method</th></tr></thead><tbody>
+{% for f in forecasts %}<tr><td><strong>{{f.name}}</strong></td><td>{{f.stock}}</td><td>{{f.daily}}</td><td><span class="badge {% if f.suggested > 0 %}text-bg-warning{% else %}text-bg-success{% endif %}">{{f.suggested}} units</span></td><td class="small text-muted">{{f.method}}</td></tr>{% else %}<tr><td colspan="5">Add products to see forecasts.</td></tr>{% endfor %}
+</tbody></table></div></div>
+<div class="alert alert-info mt-3"><strong>Important:</strong> This is a prototype forecast, not a guaranteed prediction. Use at least several weeks of accurate sales history before relying on it for purchasing decisions.</div>
+{% endblock %}

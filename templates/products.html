@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block content %}
+<p class="eyebrow">STORE CATALOGUE</p><h2 class="fw-bold mb-4">Inventory management</h2>
+<div class="row g-4"><div class="col-xl-4"><div class="panel"><h5 class="mb-3">Add a product</h5>
+<form method="post" class="row g-2">
+ <div class="col-12"><label class="form-label">Product name</label><input class="form-control" name="name" required placeholder="e.g. Toor Dal 1kg"></div>
+ <div class="col-12"><label class="form-label">Category</label><input class="form-control" name="category" placeholder="Grocery"></div>
+ <div class="col-6"><label class="form-label">Selling price (₹)</label><input class="form-control" name="price" type="number" min="0" step=".01" required></div>
+ <div class="col-6"><label class="form-label">Cost price (₹)</label><input class="form-control" name="cost_price" type="number" min="0" step=".01" required></div>
+ <div class="col-6"><label class="form-label">Stock quantity</label><input class="form-control" name="stock" type="number" min="0" required></div>
+ <div class="col-6"><label class="form-label">Reorder level</label><input class="form-control" name="reorder_level" type="number" min="0" value="5"></div>
+ <div class="col-12"><label class="form-label">Expiry date (optional)</label><input class="form-control" name="expiry_date" type="date"></div>
+ <div class="col-12"><button class="btn btn-primary w-100 mt-2">Add product</button></div>
+</form></div></div>
+<div class="col-xl-8"><div class="panel"><div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><h5 class="mb-0">All products</h5><input id="productFilter" class="form-control search-box" placeholder="Search products…" aria-label="Search products"></div><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Product</th><th>Price</th><th>Cost</th><th>Stock</th><th>Reorder</th><th>Update</th></tr></thead><tbody>
+{% for p in products %}<tr><td><strong>{{p.name}}</strong><div class="small text-muted">{{p.category}}</div></td><form method="post" action="/products/{{p.id}}/update"><td><input class="form-control form-control-sm narrow" name="price" type="number" step=".01" value="{{p.price}}"></td><td><input class="form-control form-control-sm narrow" name="cost_price" type="number" step=".01" value="{{p.cost_price}}"></td><td><input class="form-control form-control-sm narrow" name="stock" type="number" value="{{p.stock}}"></td><td><input class="form-control form-control-sm narrow" name="reorder_level" type="number" value="{{p.reorder_level}}"></td><td><button class="btn btn-sm btn-outline-primary">Save</button></td></form></tr>{% endfor %}
+</tbody></table></div></div></div></div>{% endblock %}{% block scripts %}<script>document.getElementById('productFilter')?.addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.innerText.toLowerCase().includes(q));});</script>{% endblock %}
